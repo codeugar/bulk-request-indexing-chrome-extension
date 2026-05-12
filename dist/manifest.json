@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Bulk Request Indexing for Search Console",
+  "version": "1.0.0",
+  "default_locale": "en",
+  "description": "Paste URLs or a sitemap.xml, then automate the Request Indexing button in Google Search Console for each one.",
+  "permissions": ["storage", "tabs", "scripting"],
+  "host_permissions": ["https://search.google.com/*"],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Bulk Request Indexing for Search Console",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://search.google.com/search-console/*"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,15 +1,52 @@
 <!doctype html>
-<html lang="zh">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>INDEX RELAY · GSC Bulk Submit</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@300;400;500;600;700&family=Workbench&display=swap"
-      rel="stylesheet"
-    />
+    <title>INDEX RELAY · Bulk Submit</title>
     <style>
+      @font-face {
+        font-family: 'Spline Sans Mono';
+        font-style: normal;
+        font-weight: 300;
+        font-display: swap;
+        src: url('fonts/SplineSansMono-300.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'Spline Sans Mono';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('fonts/SplineSansMono-400.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'Spline Sans Mono';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: url('fonts/SplineSansMono-500.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'Spline Sans Mono';
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: url('fonts/SplineSansMono-600.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'Spline Sans Mono';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: url('fonts/SplineSansMono-700.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'Workbench';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('fonts/Workbench-400.ttf') format('truetype');
+      }
+
       :root {
         color-scheme: dark;
 
@@ -564,9 +601,7 @@
         <div class="label">TARGET URLS · paste plain list or sitemap.xml</div>
         <textarea
           id="input"
-          placeholder="https://example.com/page-1
-https://example.com/page-2
-... or paste an entire sitemap.xml here"
+          placeholder="https://example.com/page-1&#10;https://example.com/page-2&#10;... or paste an entire sitemap.xml here"
         ></textarea>
 
         <div class="timings">

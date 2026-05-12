@@ -1,0 +1,78 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: BATCH IN PROGRESS
+    - heading "Hands-off bulk indexing right inside your tab." [level=1] [ref=e5]:
+      - text: Hands-off bulk indexing
+      - text: right inside your tab.
+    - paragraph [ref=e6]: One click runs the entire queue. Watch live telemetry while every URL gets inspected and submitted to Google.
+    - list [ref=e7]:
+      - listitem [ref=e8]:
+        - text: ▸
+        - strong [ref=e9]: Live progress bar
+        - text: + per-URL queue with statuses.
+      - listitem [ref=e10]:
+        - text: ▸
+        - strong [ref=e11]: Detailed log
+        - text: shows what was clicked and why.
+      - listitem [ref=e12]:
+        - text: ▸
+        - strong [ref=e13]: STOP anytime
+        - text: — progress is saved automatically.
+  - generic [ref=e15]:
+    - banner [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]: RELAY · GSC NODE
+        - heading "INDEX RELAY" [level=2] [ref=e20]
+      - generic [ref=e21]:
+        - text: v1.0
+        - text: BULK · INSPECT · REQUEST
+    - generic [ref=e22]: TARGET URLS · paste plain list or sitemap.xml
+    - textbox [ref=e23]: https://example.com/blog/launch-week-recap https://example.com/blog/q2-release-notes https://example.com/pricing https://example.com/integrations/slack https://example.com/integrations/notion https://example.com/changelog/v3-4
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - text: INSPECT
+        - generic [ref=e26]: "20"
+        - generic [ref=e27]: SEC
+      - generic [ref=e28]:
+        - text: REQUEST
+        - generic [ref=e29]: "40"
+        - generic [ref=e30]: SEC
+    - generic [ref=e31]:
+      - button "▶ EXEC" [disabled] [ref=e32]
+      - button "■ STOP" [ref=e33]
+      - button "⌖ PROBE" [ref=e34]
+      - button "⌫ CLEAR" [ref=e35]
+    - generic [ref=e36]: TELEMETRY
+    - generic [ref=e37]:
+      - text: ▶ TRANSMITTING ·
+      - strong [ref=e38]: "002"
+      - text: /006 · ✓ 2 ✗ 0 · ETA 4m
+    - generic [ref=e41]: QUEUE
+    - generic [ref=e42]:
+      - generic [ref=e43]:
+        - generic [ref=e44]: ●
+        - generic [ref=e45]: /blog/launch-week-recap
+      - generic [ref=e46]:
+        - generic [ref=e47]: ●
+        - generic [ref=e48]: /blog/q2-release-notes
+      - generic [ref=e49]:
+        - generic [ref=e50]: ▶
+        - generic [ref=e51]: /pricing
+      - generic [ref=e52]:
+        - generic [ref=e53]: ○
+        - generic [ref=e54]: /integrations/slack
+      - generic [ref=e55]:
+        - generic [ref=e56]: ○
+        - generic [ref=e57]: /integrations/notion
+      - generic [ref=e58]:
+        - generic [ref=e59]: ○
+        - generic [ref=e60]: /changelog/v3-4
+    - generic [ref=e61]: LOG
+    - generic [ref=e62]:
+      - generic [ref=e63]: "[11:32:08] Starting — 6 URLs queued"
+      - generic [ref=e64]: "[11:32:11] ▶ https://example.com/blog/launch-week-recap"
+      - generic [ref=e65]: "[11:33:32] ✓ Dialog closed"
+      - generic [ref=e66]: "[11:33:34] ▶ https://example.com/blog/q2-release-notes"
+      - generic [ref=e67]: "[11:34:55] ✓ Dialog closed"
+      - generic [ref=e68]: "[11:34:57] ▶ https://example.com/pricing"
+      - generic [ref=e69]: "[11:34:57] URL entered, waiting 20s"

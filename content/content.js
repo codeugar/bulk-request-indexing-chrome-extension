@@ -225,7 +225,7 @@
 
   async function typeAndSubmit(url) {
     const input = findInspectInput();
-    if (!input) throw new Error('未找到 GSC 顶部的 URL 检查输入框');
+    if (!input) throw new Error('Could not find the Search Console URL inspection input');
 
     input.focus();
     const setter = Object.getOwnPropertyDescriptor(
@@ -305,18 +305,18 @@
     const leftoverDialog = isAnyDialogOpen();
     if (leftoverDialog) {
       if (isQuotaDialog(leftoverDialog)) {
-        await appendLog('  ⚠ 已超出每日配额，停止剩余队列', 'err');
+        await appendLog('  ⚠ Daily quota exceeded, halting queue', 'err');
         await closeAnyOpenDialog(4000);
         await recordResult(url, false, 'Quota exceeded');
         stopRequested = true;
         return;
       }
-      await appendLog('  ⓘ 检测到残留弹窗，先关闭', 'pending');
+      await appendLog('  ⓘ Leftover dialog detected, closing first', 'pending');
       await closeAnyOpenDialog(4000);
     }
 
     await typeAndSubmit(url);
-    await appendLog(`  已输入 URL，等待 ${waitInspect}s`, 'pending');
+    await appendLog(`  URL entered, waiting ${waitInspect}s`, 'pending');
     await interruptibleWait(waitInspect * 1000);
 
     // poll up to 30s for the Request Indexing button (it may render slowly)
@@ -325,12 +325,12 @@
       const dump = dumpCandidates();
       if (dump.length) {
         await appendLog(
-          `  ⚠ 未找到「请求编入索引」按钮。页面候选: ${dump.join(' | ')}`,
+          `  ⚠ Request Indexing button not found. Candidates: ${dump.join(' | ')}`,
           'err',
         );
       } else {
         await appendLog(
-          '  ⚠ 未找到「请求编入索引」按钮（也没找到任何含 "index"/"索引" 的可点击元素）',
+          '  ⚠ Request Indexing button not found (no clickable element matched "index"/"索引")',
           'err',
         );
       }
@@ -338,7 +338,7 @@
       return;
     }
     await appendLog(
-      `  找到按钮: <${reqBtn.tagName.toLowerCase()}> "${(
+      `  Button matched: <${reqBtn.tagName.toLowerCase()}> "${(
         reqBtn.innerText ||
         reqBtn.textContent ||
         ''
@@ -348,23 +348,23 @@
       'info',
     );
     robustClick(reqBtn);
-    await appendLog(`  已点击，等待 ${waitRequest}s 处理`, 'pending');
+    await appendLog(`  Clicked, waiting ${waitRequest}s for processing`, 'pending');
     await interruptibleWait(waitRequest * 1000);
 
     const resultDialog = isAnyDialogOpen();
     if (resultDialog && isQuotaDialog(resultDialog)) {
-      await appendLog('  ⚠ 已超出每日配额，停止剩余队列', 'err');
+      await appendLog('  ⚠ Daily quota exceeded, halting queue', 'err');
       const closed = await closeAnyOpenDialog(8000);
-      if (closed) await appendLog('  ✓ 弹窗已关闭', 'ok');
-      else await appendLog('  ⚠ 弹窗未能关闭（已尝试 click + Esc）', 'err');
+      if (closed) await appendLog('  ✓ Dialog closed', 'ok');
+      else await appendLog('  ⚠ Dialog did not close (tried click + Esc)', 'err');
       await recordResult(url, false, 'Quota exceeded');
       stopRequested = true;
       return;
     }
 
     const closed = await closeAnyOpenDialog(8000);
-    if (closed) await appendLog('  ✓ 弹窗已关闭', 'ok');
-    else await appendLog('  ⚠ 弹窗未能关闭（已尝试 click + Esc）', 'err');
+    if (closed) await appendLog('  ✓ Dialog closed', 'ok');
+    else await appendLog('  ⚠ Dialog did not close (tried click + Esc)', 'err');
     await recordResult(url, true);
   }
 
@@ -500,7 +500,7 @@
         await processOne(urls[i], waitInspect, waitRequest);
       } catch (e) {
         if (e.message === 'Stopped by user') {
-          await appendLog('  ✋ 用户停止', 'err');
+          await appendLog('  ✋ Stopped by user', 'err');
           break;
         }
         await appendLog(`  ❌ ${e.message}`, 'err');
@@ -511,14 +511,14 @@
 
     const final = stopRequested ? 'stopped' : 'done';
     await setStatePatch({ status: final });
-    await appendLog(`完成 — 状态: ${final}`, 'info');
+    await appendLog(`Finished — status: ${final}`, 'info');
   }
 
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type === 'START') {
       stopRequested = false;
       runAll().catch(async (e) => {
-        await appendLog(`运行异常: ${e.message}`, 'err');
+        await appendLog(`Runtime error: ${e.message}`, 'err');
         await setStatePatch({ status: 'error', error: e.message });
       });
       sendResponse({ ok: true });

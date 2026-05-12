@@ -1,0 +1,76 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: BATCH COMPLETE
+    - heading "Six URLs submitted. Two seconds of clicking." [level=1] [ref=e5]:
+      - text: Six URLs submitted.
+      - text: Two seconds of clicking.
+    - paragraph [ref=e6]: Resume mid-batch, survive page reloads, and catch the daily-quota dialog automatically. Built for SEO maintenance, not one-offs.
+    - list [ref=e7]:
+      - listitem [ref=e8]:
+        - text: ▸
+        - strong [ref=e9]: No telemetry, no servers
+        - text: — only your browser talks to Google.
+      - listitem [ref=e10]:
+        - text: ▸
+        - strong [ref=e11]: English + Chinese
+        - text: Search Console UI both recognised.
+      - listitem [ref=e12]:
+        - text: ▸
+        - strong [ref=e13]: Open dev tools-friendly
+        - text: — PROBE dumps live candidates.
+  - generic [ref=e15]:
+    - banner [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]: RELAY · GSC NODE
+        - heading "INDEX RELAY" [level=2] [ref=e20]
+      - generic [ref=e21]:
+        - text: v1.0
+        - text: BULK · INSPECT · REQUEST
+    - generic [ref=e22]: TARGET URLS · paste plain list or sitemap.xml
+    - textbox [ref=e23]: https://example.com/blog/launch-week-recap https://example.com/blog/q2-release-notes https://example.com/pricing https://example.com/integrations/slack https://example.com/integrations/notion https://example.com/changelog/v3-4
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - text: INSPECT
+        - generic [ref=e26]: "20"
+        - generic [ref=e27]: SEC
+      - generic [ref=e28]:
+        - text: REQUEST
+        - generic [ref=e29]: "40"
+        - generic [ref=e30]: SEC
+    - generic [ref=e31]:
+      - button "▶ EXEC" [ref=e32]
+      - button "■ STOP" [disabled] [ref=e33]
+      - button "⌖ PROBE" [ref=e34]
+      - button "⌫ CLEAR" [ref=e35]
+    - generic [ref=e36]: TELEMETRY
+    - generic [ref=e37]: ◉ COMPLETE · ✓ 5 ✗ 1 / 6
+    - generic [ref=e40]: QUEUE
+    - generic [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: ●
+        - generic [ref=e44]: /blog/launch-week-recap
+      - generic [ref=e45]:
+        - generic [ref=e46]: ●
+        - generic [ref=e47]: /blog/q2-release-notes
+      - generic [ref=e48]:
+        - generic [ref=e49]: ●
+        - generic [ref=e50]: /pricing
+      - generic [ref=e51]:
+        - generic [ref=e52]: ×
+        - generic [ref=e53]: /integrations/slack
+      - generic [ref=e54]:
+        - generic [ref=e55]: ●
+        - generic [ref=e56]: /integrations/notion
+      - generic [ref=e57]:
+        - generic [ref=e58]: ●
+        - generic [ref=e59]: /changelog/v3-4
+    - generic [ref=e60]: LOG
+    - generic [ref=e61]:
+      - generic [ref=e62]: "[11:32:08] Starting — 6 URLs queued"
+      - generic [ref=e63]: "[11:33:32] ✓ https://example.com/blog/launch-week-recap"
+      - generic [ref=e64]: "[11:34:55] ✓ https://example.com/blog/q2-release-notes"
+      - generic [ref=e65]: "[11:36:18] ✓ https://example.com/pricing"
+      - generic [ref=e66]: "[11:37:41] ⚠ Request button not found"
+      - generic [ref=e67]: "[11:39:04] ✓ https://example.com/integrations/notion"
+      - generic [ref=e68]: "[11:40:27] ✓ https://example.com/changelog/v3-4"
+      - generic [ref=e69]: "[11:40:27] Finished — status: done"

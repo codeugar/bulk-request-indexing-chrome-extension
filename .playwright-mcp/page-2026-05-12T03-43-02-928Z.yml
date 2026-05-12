@@ -1,0 +1,6 @@
+- generic [ref=e4]:
+  - generic [ref=e5]: FOR SEARCH CONSOLE
+  - heading "BULK REQUEST INDEX" [level=1] [ref=e6]:
+    - text: BULK
+    - text: REQUEST INDEX
+  - generic [ref=e7]: Paste a sitemap. Click EXEC. Walk away.

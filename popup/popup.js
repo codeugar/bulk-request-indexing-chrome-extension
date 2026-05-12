@@ -182,14 +182,14 @@ function fireSweep() {
 $('start').addEventListener('click', async () => {
   const urls = parseUrls($('input').value);
   if (urls.length === 0) {
-    alert('未匹配到任何 http(s):// URL');
+    alert('No http(s):// URLs found in input.');
     return;
   }
   fireSweep();
   const tab = await getActiveGscTab();
   if (!tab) {
     alert(
-      '请先在浏览器里打开你的 GSC 站点的 URL 检查页面：\nhttps://search.google.com/search-console\n选好对应资源（property）后再点开始。',
+      'Open the Search Console URL Inspection tab first:\nhttps://search.google.com/search-console\nSelect your property, then click EXEC.',
     );
     return;
   }
@@ -211,8 +211,8 @@ $('start').addEventListener('click', async () => {
     t: Date.now(),
     level: 'info',
     msg: resumed
-      ? `继续 — 跳过已成功 ${prevOk}，剩余 ${urls.length - prevOk}`
-      : `开始 — 共 ${urls.length} 条`,
+      ? `Resuming — skipping ${prevOk} already-succeeded, ${urls.length - prevOk} remaining`
+      : `Starting — ${urls.length} URLs queued`,
   });
 
   await chrome.storage.local.set({
@@ -258,7 +258,7 @@ $('clear').addEventListener('click', async () => {
 $('probe').addEventListener('click', async () => {
   const tab = await getActiveGscTab();
   if (!tab) {
-    alert('请先把 GSC 页面置为当前标签。');
+    alert('Switch to a Search Console tab first.');
     return;
   }
   try {
@@ -275,8 +275,8 @@ $('probe').addEventListener('click', async () => {
     }
     const state = await getState();
     const logs = (state.logs || []).concat([
-      { t: Date.now(), level: 'info', msg: '— 诊断 —' },
-      ...(resp?.dump || ['(无候选)']).map((d) => ({
+      { t: Date.now(), level: 'info', msg: '— probe —' },
+      ...(resp?.dump || ['(no candidates)']).map((d) => ({
         t: Date.now(),
         level: 'info',
         msg: '  ' + d,
@@ -284,7 +284,7 @@ $('probe').addEventListener('click', async () => {
     ]);
     await chrome.storage.local.set({ state: { ...state, logs } });
   } catch (e) {
-    alert('诊断失败: ' + e.message);
+    alert('Probe failed: ' + e.message);
   }
 });
 

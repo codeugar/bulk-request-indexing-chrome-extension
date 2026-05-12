@@ -1,0 +1,77 @@
+- generic [ref=e2]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: FOR SEARCH CONSOLE · MV3
+    - heading "Stop clicking Request Indexing one URL at a time." [level=1] [ref=e5]:
+      - text: Stop clicking Request Indexing
+      - text: one URL at a time.
+    - paragraph [ref=e6]: Paste a URL list or a sitemap, click EXEC, and the extension drives Search Console’s own button — locally, on your machine, with no servers.
+    - list [ref=e7]:
+      - listitem [ref=e8]:
+        - text: ▸
+        - strong [ref=e9]: Paste a sitemap.xml
+        - text: — URLs are auto-extracted from XML.
+      - listitem [ref=e10]:
+        - text: ▸
+        - strong [ref=e11]: Adjustable timings
+        - text: for slow Search Console accounts.
+      - listitem [ref=e12]:
+        - text: ▸
+        - strong [ref=e13]: Resumable
+        - text: — successful URLs are skipped on restart.
+      - listitem [ref=e14]:
+        - text: ▸
+        - strong [ref=e15]: Quota-aware
+        - text: — stops cleanly on the daily-quota dialog.
+  - generic [ref=e17]:
+    - banner [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]: RELAY · GSC NODE
+        - heading "INDEX RELAY" [level=2] [ref=e22]
+      - generic [ref=e23]:
+        - text: v1.0
+        - text: BULK · INSPECT · REQUEST
+    - generic [ref=e24]: TARGET URLS · paste plain list or sitemap.xml
+    - textbox [ref=e25]: https://example.com/blog/launch-week-recap https://example.com/blog/q2-release-notes https://example.com/pricing https://example.com/integrations/slack https://example.com/integrations/notion https://example.com/changelog/v3-4
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - text: INSPECT
+        - generic [ref=e28]: "20"
+        - generic [ref=e29]: SEC
+      - generic [ref=e30]:
+        - text: REQUEST
+        - generic [ref=e31]: "40"
+        - generic [ref=e32]: SEC
+    - generic [ref=e33]:
+      - button "▶ EXEC" [ref=e34]
+      - button "■ STOP" [disabled] [ref=e35]
+      - button "⌖ PROBE" [ref=e36]
+      - button "⌫ CLEAR" [ref=e37]
+    - generic [ref=e38]: TELEMETRY
+    - generic [ref=e39]:
+      - text: READY ·
+      - strong [ref=e40]: "6"
+      - text: URLs in buffer
+    - generic [ref=e42]: QUEUE
+    - generic [ref=e43]:
+      - generic [ref=e44]:
+        - generic [ref=e45]: ○
+        - generic [ref=e46]: /blog/launch-week-recap
+      - generic [ref=e47]:
+        - generic [ref=e48]: ○
+        - generic [ref=e49]: /blog/q2-release-notes
+      - generic [ref=e50]:
+        - generic [ref=e51]: ○
+        - generic [ref=e52]: /pricing
+      - generic [ref=e53]:
+        - generic [ref=e54]: ○
+        - generic [ref=e55]: /integrations/slack
+      - generic [ref=e56]:
+        - generic [ref=e57]: ○
+        - generic [ref=e58]: /integrations/notion
+      - generic [ref=e59]:
+        - generic [ref=e60]: ○
+        - generic [ref=e61]: /changelog/v3-4
+    - generic [ref=e62]: LOG
+    - generic [ref=e63]:
+      - generic [ref=e64]: "[11:32:08] 6 URLs detected in input"
+      - generic [ref=e65]: "[11:32:08] Search Console tab found — ready to EXEC"
