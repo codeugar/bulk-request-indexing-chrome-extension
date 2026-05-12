@@ -1,0 +1,4 @@
+dist/
+chrome-web-store-upload.zip
+.playwright-mcp/
+.DS_Store
