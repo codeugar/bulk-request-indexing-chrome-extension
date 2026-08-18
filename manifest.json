@@ -2,7 +2,6 @@
   "manifest_version": 3,
   "name": "Bulk Request Indexing for Search Console",
   "version": "1.0.0",
-  "default_locale": "en",
   "description": "Paste URLs or a sitemap.xml, then automate the Request Indexing button in Google Search Console for each one.",
   "permissions": ["storage", "tabs", "scripting"],
   "host_permissions": ["https://search.google.com/*"],
