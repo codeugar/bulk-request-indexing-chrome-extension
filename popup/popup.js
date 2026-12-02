@@ -38,6 +38,7 @@ function renderUrls(state) {
   const resultByUrl = new Map(results.map((r) => [r.url, r]));
   const currentIdx = state.currentIndex ?? -1;
   const running = state.status === 'running';
+  const checking = state.mode === 'check';
   let scrollTarget = null;
   urls.forEach((u, i) => {
     const div = document.createElement('div');
@@ -48,8 +49,25 @@ function renderUrls(state) {
     text.className = 'text';
     text.title = u;
     text.textContent = shortUrl(u);
+    const note = document.createElement('span');
+    note.className = 'note';
     const r = resultByUrl.get(u);
-    if (r) {
+    if (r && checking) {
+      // CHECK mode: indexed true / false / null (could not tell)
+      note.textContent = r.note || '';
+      note.title = r.note || '';
+      text.title = `${u}\n${r.note || ''}`;
+      if (r.indexed === true) {
+        div.classList.add('ok');
+        icon.textContent = '●';
+      } else if (r.indexed === false) {
+        div.classList.add('err');
+        icon.textContent = '✗';
+      } else {
+        div.classList.add('unk');
+        icon.textContent = '?';
+      }
+    } else if (r) {
       if (r.ok) {
         div.classList.add('ok');
         icon.textContent = '●';
@@ -68,6 +86,7 @@ function renderUrls(state) {
     }
     div.appendChild(icon);
     div.appendChild(text);
+    div.appendChild(note);
     panel.appendChild(div);
   });
   if (scrollTarget) scrollTarget.scrollIntoView({ block: 'nearest' });
@@ -103,7 +122,29 @@ function renderStatus(state) {
     s.textContent = text;
     return s;
   };
-  if (state.status === 'running') {
+  const checking = state.mode === 'check';
+  const res = state.results || [];
+  const nIn = res.filter((r) => r.indexed === true).length;
+  const nOut = res.filter((r) => r.indexed === false).length;
+  const nUnk = done - nIn - nOut;
+  const checkCounts = `● ${nIn} indexed · ✗ ${nOut} not indexed${nUnk ? ` · ? ${nUnk}` : ''}`;
+  $('afterCheck').classList.toggle(
+    'show',
+    checking && state.status !== 'running' && nOut > 0,
+  );
+  if (checking && state.status === 'running') {
+    sum.append(
+      w('', '◎ CHECKING · '),
+      w('', `${pad(done)}/${pad(total)} · `),
+      w('', checkCounts),
+      w('', fmtETA(state)),
+    );
+  } else if (checking && (state.status === 'done' || state.status === 'stopped')) {
+    sum.append(
+      w('', state.status === 'done' ? '◉ CHECKED · ' : `■ HALTED · ${pad(done)}/${pad(total)} · `),
+      w('', checkCounts),
+    );
+  } else if (state.status === 'running') {
     sum.append(
       w('', '▶ TRANSMITTING · '),
       w('', `${pad(done)}/${pad(total)} `),
@@ -131,6 +172,7 @@ function renderStatus(state) {
   renderLog(state.logs || []);
   const running = state.status === 'running';
   $('start').disabled = running;
+  $('check').disabled = running;
   $('stop').disabled = !running;
 }
 
@@ -180,7 +222,8 @@ function fireSweep() {
   setTimeout(() => el.classList.remove('run'), 700);
 }
 
-$('start').addEventListener('click', async () => {
+// mode: 'request' (EXEC — click Request Indexing) or 'check' (CHECK — only read status)
+async function startRun(mode) {
   const urls = parseUrls($('input').value);
   if (urls.length === 0) {
     alert('No http(s):// URLs found in input.');
@@ -198,7 +241,9 @@ $('start').addEventListener('click', async () => {
   const waitRequest = Math.max(5, parseInt($('waitRequest').value, 10) || 40);
 
   const prev = await getState();
+  const prevMode = prev.mode || 'request';
   const sameList =
+    prevMode === mode &&
     Array.isArray(prev.urls) &&
     prev.urls.length === urls.length &&
     prev.urls.every((u, i) => u === urls[i]);
@@ -208,17 +253,19 @@ $('start').addEventListener('click', async () => {
 
   const baseLogs = sameList ? (prev.logs || []) : [];
   const resumed = sameList && prevOk > 0;
+  const verb = mode === 'check' ? 'checking' : 'requesting';
   baseLogs.push({
     t: Date.now(),
     level: 'info',
     msg: resumed
-      ? `Resuming — skipping ${prevOk} already-succeeded, ${urls.length - prevOk} remaining`
-      : `Starting — ${urls.length} URLs queued`,
+      ? `Resuming ${verb} — skipping ${prevOk} already done, ${urls.length - prevOk} remaining`
+      : `Starting ${verb} — ${urls.length} URLs queued`,
   });
 
   await chrome.storage.local.set({
     state: {
       status: 'running',
+      mode,
       urls,
       currentIndex: 0,
       results: sameList ? prev.results || [] : [],
@@ -240,6 +287,19 @@ $('start').addEventListener('click', async () => {
     await new Promise((r) => setTimeout(r, 500));
     await chrome.tabs.sendMessage(tab.id, { type: 'START' });
   }
+}
+
+$('start').addEventListener('click', () => startRun('request'));
+$('check').addEventListener('click', () => startRun('check'));
+
+$('loadMissing').addEventListener('click', async () => {
+  const state = await getState();
+  const missing = (state.results || [])
+    .filter((r) => r.indexed === false)
+    .map((r) => r.url);
+  if (!missing.length) return;
+  $('input').value = missing.join('\n');
+  await chrome.storage.local.set({ inputText: $('input').value });
 });
 
 $('stop').addEventListener('click', async () => {
