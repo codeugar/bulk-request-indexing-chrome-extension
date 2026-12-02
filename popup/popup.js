@@ -148,7 +148,8 @@ async function setState(patch) {
 
 async function getActiveGscTab() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab || !/^https:\/\/search\.google\.com\/search-console/.test(tab.url || '')) {
+  // Signed in with several Google accounts, GSC lives under /u/<n>/search-console.
+  if (!tab || !/^https:\/\/search\.google\.com\/(u\/\d+\/)?search-console/.test(tab.url || '')) {
     return null;
   }
   return tab;

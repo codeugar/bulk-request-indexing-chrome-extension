@@ -23,7 +23,10 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://search.google.com/search-console/*"],
+      "matches": [
+        "https://search.google.com/search-console*",
+        "https://search.google.com/u/*"
+      ],
       "js": ["content/content.js"],
       "run_at": "document_idle"
     }
