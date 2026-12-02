@@ -266,10 +266,10 @@
     await chrome.storage.local.set({ state: { ...state, logs } });
   }
 
-  async function recordResult(url, ok, note) {
+  async function recordResult(url, ok, note, extra = {}) {
     const { state } = await chrome.storage.local.get('state');
     const results = (state?.results || []).concat([
-      { url, ok, note, t: Date.now() },
+      { url, ok, note, t: Date.now(), ...extra },
     ]);
     await chrome.storage.local.set({ state: { ...state, results } });
   }
@@ -366,6 +366,123 @@
     if (closed) await appendLog('  ✓ Dialog closed', 'ok');
     else await appendLog('  ⚠ Dialog did not close (tried click + Esc)', 'err');
     await recordResult(url, true);
+  }
+
+  // ─── CHECK mode: read "URL is on Google" / "URL is not on Google" ───
+  // Status headline of the inspection card. Not-indexed phrases are tested
+  // first; "url is on google" is not a substring of "url is not on google".
+  const NOT_INDEXED_HEADLINES = [
+    'url is not on google',
+    '网址未收录到 google',
+    '網址不在 google 上',
+    '網址未收錄到 google',
+  ];
+  const INDEXED_HEADLINES = [
+    'url is on google', // also matches "URL is on Google, but has issues"
+    '网址已收录到 google',
+    '網址已在 google 上',
+    '網址已收錄到 google',
+  ];
+  // Label of the "Page indexing" row; the line after it is its value,
+  // e.g. "网页已编入索引" or "Crawled - currently not indexed".
+  const PAGE_INDEXING_LABELS = ['page indexing', '网页索引编制', '網頁索引建立'];
+  const NOT_INDEXED_VALUE = /not indexed|unknown to google|未编入索引|未建立索引|无法识别|無法識別/i;
+  const INDEXED_VALUE = /page is indexed|已编入索引|已建立索引/i;
+
+  function normUrl(u) {
+    return String(u || '').trim().replace(/\/+$/, '').toLowerCase();
+  }
+
+  // Returns null while the page still shows another URL or is loading.
+  function readInspection(url) {
+    const text = document.body?.innerText || '';
+    const lines = text
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    // The first URL-looking line is the inspected URL (the left nav has none).
+    const head = lines.findIndex((l) => /^https?:\/\/\S+$/.test(l));
+    if (head < 0 || normUrl(lines[head]) !== normUrl(url)) return null;
+    // Only look at the card near the top — further down GSC prints the
+    // crawled page's HTML, which could contain anything.
+    const card = lines.slice(head + 1, head + 40);
+
+    let headline = null;
+    let indexed = null;
+    for (const line of card) {
+      const lc = line.toLowerCase();
+      if (NOT_INDEXED_HEADLINES.some((p) => lc.startsWith(p))) {
+        headline = line;
+        indexed = false;
+        break;
+      }
+      if (INDEXED_HEADLINES.some((p) => lc.startsWith(p))) {
+        headline = line;
+        indexed = true;
+        break;
+      }
+    }
+
+    let detail = null;
+    const li = card.findIndex((l) => PAGE_INDEXING_LABELS.includes(l.toLowerCase()));
+    if (li >= 0 && card[li + 1]) detail = card[li + 1];
+
+    if (indexed === null && detail) {
+      if (NOT_INDEXED_VALUE.test(detail)) indexed = false;
+      else if (INDEXED_VALUE.test(detail)) indexed = true;
+    }
+    if (indexed === null) return null;
+    return { indexed, headline, detail };
+  }
+
+  async function checkOne(url, waitInspect) {
+    await appendLog(`◎ ${url}`, 'info');
+
+    const leftoverDialog = isAnyDialogOpen();
+    if (leftoverDialog) {
+      if (isQuotaDialog(leftoverDialog)) {
+        await appendLog('  ⚠ Daily quota exceeded, halting queue', 'err');
+        await closeAnyOpenDialog(4000);
+        await recordResult(url, false, 'Quota exceeded', { indexed: null });
+        stopRequested = true;
+        return;
+      }
+      await closeAnyOpenDialog(4000);
+    }
+
+    await typeAndSubmit(url);
+    // let the previous result clear before reading
+    await interruptibleWait(3000);
+
+    const deadline = Date.now() + (Math.max(waitInspect, 10) + 30) * 1000;
+    let info = null;
+    while (Date.now() < deadline) {
+      if (stopRequested) throw new Error('Stopped by user');
+      const dialog = isAnyDialogOpen();
+      if (dialog && isQuotaDialog(dialog)) {
+        await appendLog('  ⚠ Daily quota exceeded, halting queue', 'err');
+        await closeAnyOpenDialog(4000);
+        await recordResult(url, false, 'Quota exceeded', { indexed: null });
+        stopRequested = true;
+        return;
+      }
+      info = readInspection(url);
+      if (info) break;
+      await wait(1000);
+    }
+
+    if (!info) {
+      await appendLog('  ? Could not read the inspection result in time', 'err');
+      await recordResult(url, false, 'Could not read result', { indexed: null });
+      return;
+    }
+    const note = info.detail || info.headline || '';
+    if (info.indexed) {
+      await appendLog(`  ● Indexed${note ? ` — ${note}` : ''}`, 'ok');
+    } else {
+      await appendLog(`  ✗ Not indexed${note ? ` — ${note}` : ''}`, 'err');
+    }
+    await recordResult(url, true, note, { indexed: info.indexed });
   }
 
   function isAnyDialogOpen() {
@@ -485,6 +602,7 @@
     if (!state || state.status !== 'running') return;
 
     const { urls, waitInspect, waitRequest } = state;
+    const checking = state.mode === 'check';
     const okSet = new Set(
       (state.results || []).filter((r) => r.ok).map((r) => r.url),
     );
@@ -497,16 +615,17 @@
         continue;
       }
       try {
-        await processOne(urls[i], waitInspect, waitRequest);
+        if (checking) await checkOne(urls[i], waitInspect);
+        else await processOne(urls[i], waitInspect, waitRequest);
       } catch (e) {
         if (e.message === 'Stopped by user') {
           await appendLog('  ✋ Stopped by user', 'err');
           break;
         }
         await appendLog(`  ❌ ${e.message}`, 'err');
-        await recordResult(urls[i], false, e.message);
+        await recordResult(urls[i], false, e.message, checking ? { indexed: null } : {});
       }
-      if (i < urls.length - 1) await wait(2000);
+      if (i < urls.length - 1) await wait(checking ? 1500 : 2000);
     }
 
     const final = stopRequested ? 'stopped' : 'done';

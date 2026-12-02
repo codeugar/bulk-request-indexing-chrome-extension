@@ -295,7 +295,7 @@
       /* ─── buttons row ──────────────────────── */
       .controls {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(5, 1fr);
         gap: 6px;
         margin-top: 14px;
       }
@@ -462,6 +462,38 @@
       .urls-panel .u.pending {
         color: var(--ink-faint);
       }
+      .urls-panel .u.unk {
+        color: var(--amber-dim);
+      }
+      .urls-panel .u.unk .icon {
+        color: var(--amber);
+      }
+      .urls-panel .u .note {
+        flex: 0 1 45%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
+        font-size: 9px;
+        opacity: 0.8;
+      }
+      .urls-panel .u .note:empty {
+        display: none;
+      }
+
+      /* ─── after CHECK: move not-indexed URLs into the input ─── */
+      .after-check {
+        display: none;
+        margin-top: 8px;
+      }
+      .after-check.show {
+        display: block;
+      }
+      .after-check button {
+        width: 100%;
+        border-color: var(--blood);
+        color: var(--blood);
+      }
 
       /* ─── log ───────────────────────────────── */
       .log {
@@ -592,7 +624,7 @@
           <h1>INDEX RELAY</h1>
         </div>
         <div class="build">
-          v1.0<br />
+          v1.1<br />
           BULK · INSPECT · REQUEST
         </div>
       </header>
@@ -618,7 +650,8 @@
         </div>
 
         <div class="controls">
-          <button id="start" class="primary">▶ EXEC</button>
+          <button id="start" class="primary" title="Click Request Indexing for every URL">▶ EXEC</button>
+          <button id="check" title="Only read whether each URL is on Google — clicks nothing, uses no request quota">◎ CHECK</button>
           <button id="stop" class="danger" disabled>■ STOP</button>
           <button id="probe">⌖ PROBE</button>
           <button id="clear">⌫ CLEAR</button>
@@ -631,6 +664,9 @@
           <span class="summary-text" id="summary">IDLE · awaiting target</span>
         </div>
         <div class="bar"><div id="progress"></div></div>
+        <div class="after-check" id="afterCheck">
+          <button id="loadMissing">✗ PUT NOT-INDEXED URLS INTO INPUT</button>
+        </div>
       </section>
 
       <section>

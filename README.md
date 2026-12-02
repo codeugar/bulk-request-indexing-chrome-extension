@@ -4,6 +4,9 @@ A Chrome extension that automates clicking Google Search Console's "Request
 Indexing" button for a user-supplied list of URLs.
 
 - Paste a flat URL list **or** an entire `sitemap.xml`
+- **CHECK**: inspect every URL and report which are on Google and which are
+  not (with the "Page indexing" reason), clicking nothing — then put just the
+  not-indexed ones back into the input and run **EXEC** on them
 - Adjustable per-URL wait times (Inspect / Request)
 - Resumable: successful URLs are remembered if the run is stopped mid-way
 - Detects the "daily quota exceeded" dialog and halts the queue
